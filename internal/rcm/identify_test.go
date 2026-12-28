@@ -46,7 +46,7 @@ func TestUnregisteredSellerAloneDoesNotFlag(t *testing.T) {
 
 // Hazard 2: the three valid GTA cases and the dead 12% option.
 func TestGTAThreeCases(t *testing.T) {
-	bill := func(b string) map[string]string { return map[string]string{"bill": b} }
+	bill := func(b string) map[string]string { return map[string]string{"cn": "yes", "bill": b} }
 	outcome(t, facts("gta", "2026-12-01", Registered, bill("none")), company, VerdictRCM)
 	outcome(t, facts("gta", "2026-12-01", Registered, bill("5")), company, VerdictNotRCM)
 	outcome(t, facts("gta", "2026-12-01", Registered, bill("18")), company, VerdictNotRCM)
@@ -88,10 +88,10 @@ func TestIncompleteAnswersDoNotDecide(t *testing.T) {
 	if len(v.Missing) == 0 {
 		t.Fatal("no missing question named")
 	}
-	outcome(t, facts("gta", "", Registered, map[string]string{"bill": "none"}), company, VerdictIncomplete)
-	outcome(t, facts("gta", "2026-12-01", "", map[string]string{"bill": "none"}), company, VerdictIncomplete)
+	outcome(t, facts("gta", "", Registered, map[string]string{"cn": "yes", "bill": "none"}), company, VerdictIncomplete)
+	outcome(t, facts("gta", "2026-12-01", "", map[string]string{"cn": "yes", "bill": "none"}), company, VerdictIncomplete)
 	// An answer that is not one of the options is refused, not read as "no".
-	outcome(t, facts("gta", "2026-12-01", Registered, map[string]string{"bill": "None"}), company, VerdictIncomplete)
+	outcome(t, facts("gta", "2026-12-01", Registered, map[string]string{"cn": "yes", "bill": "None"}), company, VerdictIncomplete)
 }
 
 func TestIntermediaryDateGate(t *testing.T) {
@@ -170,4 +170,14 @@ func TestRuleData(t *testing.T) {
 			t.Fatalf("%s must ship with no rate", id)
 		}
 	}
+}
+
+// Review MSME-468: a truck owner who issues no consignment note is not a
+// GTA, so serial 1 must not say "reverse charge" and open a self-invoice.
+func TestGTAWithoutConsignmentNoteIsNotThisEntry(t *testing.T) {
+	v := outcome(t, facts("gta", "2026-12-10", Unregistered, map[string]string{"cn": "no", "bill": "none"}), company, VerdictNotRCM)
+	if v.Document != "" || !strings.Contains(strings.Join(v.Reasons, " "), "consignment note") {
+		t.Fatalf("no consignment note: document %q reasons %v", v.Document, v.Reasons)
+	}
+	outcome(t, facts("gta", "2026-12-10", Unregistered, map[string]string{"bill": "none"}), company, VerdictIncomplete)
 }

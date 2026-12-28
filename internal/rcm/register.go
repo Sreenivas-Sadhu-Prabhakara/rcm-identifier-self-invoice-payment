@@ -643,5 +643,10 @@ func (b *Book) nextNumber(kind, prefix, day string) (string, error) {
 	if len(no) > 16 {
 		return "", fmt.Errorf("the next number %s is longer than the 16 characters Rule 46(b) allows: shorten the prefix", no)
 	}
+	for _, e := range b.Entries { // a prefix changed back or swapped can land on a number already printed
+		if (e.Purchase != nil && e.Purchase.DocNo == no) || (e.Voucher != nil && e.Voucher.DocNo == no) {
+			return "", fmt.Errorf("the next number %s is already on a document in this register: choose a series prefix under Business & data that has not been used this financial year", no)
+		}
+	}
 	return no, nil
 }

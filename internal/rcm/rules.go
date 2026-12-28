@@ -131,6 +131,15 @@ var rules = []Rule{
 		RateBasis:     "5% with no input credit for the GTA, paid by you under reverse charge (GST Council FAQ on the 22 September 2025 rates).",
 		RateSourced:   true,
 		Questions: []Question{{
+			ID:   "cn",
+			Text: "Did the transporter issue a consignment note (lorry receipt, LR or bilty) for this carriage?",
+			Hint: "A goods transport agency is a person who transports goods by road and issues a consignment note.",
+			Options: yesNo(
+				Option{Outcome: Continue},
+				Option{Outcome: NotRCM, Label: "No: a truck owner or hirer paid for the trip, no consignment note",
+					Reason: "Without a consignment note the transporter is not a goods transport agency, so serial 1 does not apply. Check the transport service under its own entry."},
+			),
+		}, {
 			ID:   "bill",
 			Text: "What GST does the transporter's bill (consignment note) charge?",
 			Hint: "Read the tax lines on the bill itself, not what you expected.",

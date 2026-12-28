@@ -29,8 +29,12 @@ func ParseDay(typed, what string) (string, error) {
 	return t.Format(dayLayout), nil
 }
 
-// Day is the calendar day of t in its own location.
-func Day(t time.Time) string { return t.Format(dayLayout) }
+// IST is India Standard Time: a GST date is the date in India, whatever
+// time zone the computer is set to.
+var IST = time.FixedZone("IST", 5*3600+1800)
+
+// Day is the calendar day of t in India.
+func Day(t time.Time) string { return t.In(IST).Format(dayLayout) }
 
 // AddDays moves a valid day string by n days.
 func AddDays(day string, n int) string {

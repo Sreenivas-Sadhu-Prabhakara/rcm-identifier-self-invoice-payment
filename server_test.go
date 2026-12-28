@@ -61,7 +61,7 @@ var profile = map[string]any{"name": "Made-up Tools Pvt Ltd", "gstin": "27AAPFU0
 
 func gta(value string) map[string]any {
 	return map[string]any{
-		"facts":       map[string]any{"ruleId": "gta", "supplyDate": "2026-12-20", "supplierStatus": "unregistered", "answers": map[string]string{"bill": "none"}},
+		"facts":       map[string]any{"ruleId": "gta", "supplyDate": "2026-12-20", "supplierStatus": "unregistered", "answers": map[string]string{"cn": "yes", "bill": "none"}},
 		"supplier":    map[string]any{"name": "Made-up Roadways", "address": "Bhiwandi", "state": "27"},
 		"description": "Road freight", "code": "996791", "value": value,
 	}

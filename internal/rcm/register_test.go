@@ -25,7 +25,7 @@ func book(t *testing.T) *Book {
 
 func gtaInput(receipt, value, status string) PurchaseInput {
 	in := PurchaseInput{
-		Facts:       facts("gta", receipt, status, map[string]string{"bill": "none"}),
+		Facts:       facts("gta", receipt, status, map[string]string{"cn": "yes", "bill": "none"}),
 		Supplier:    Party{Name: "Made-up Roadways", Address: "Bhiwandi", State: "27"},
 		Description: "Road freight, Pune to Nashik",
 		Code:        "996791",
@@ -322,7 +322,7 @@ func TestPrepareRefusesBadInput(t *testing.T) {
 		"no code":               func(in *PurchaseInput) { in.Code = "99" },
 		"GSTIN on unregistered": func(in *PurchaseInput) { in.Supplier.GSTIN = "29AAGCB7383J1Z4" },
 		"no supplier state":     func(in *PurchaseInput) { in.Supplier.State = "" },
-		"not reverse charge":    func(in *PurchaseInput) { in.Facts.Answers = map[string]string{"bill": "18"} },
+		"not reverse charge":    func(in *PurchaseInput) { in.Facts.Answers = map[string]string{"cn": "yes", "bill": "18"} },
 		"bad place of supply":   func(in *PurchaseInput) { in.PlaceOfSupply = "99" },
 		"correction of nothing": func(in *PurchaseInput) { in.Supersedes = "E9"; in.Reason = "x" },
 		"no supplier name":      func(in *PurchaseInput) { in.Supplier.Name = " " },
@@ -447,5 +447,51 @@ func TestMoneyParsing(t *testing.T) {
 	}
 	if FinancialYear("2027-03-31") != "2627" || FinancialYear("2027-04-01") != "2728" {
 		t.Fatal("financial year")
+	}
+}
+
+// Review MSME-468: swapping the two series prefixes made a payment voucher
+// take a number a self-invoice already had. Rules 46(b) and 52(b) need each
+// number unique for the financial year.
+func TestNumberAlreadyUsedIsRefused(t *testing.T) {
+	b := book(t)
+	confirm(t, b, "gta", "5", "2026-12-20")
+	e := mustIssue(t, b, gtaInput("2026-12-20", "10000", Unregistered), "2026-12-21")
+	if e.Purchase.DocNo != "SI/2627/0001" {
+		t.Fatalf("first number %s", e.Purchase.DocNo)
+	}
+	p := company
+	p.SIPrefix, p.PVPrefix = "RC", "SI"
+	if err := b.SetProfile(p); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := b.IssueVoucher(VoucherInput{PurchaseID: e.ID, PaymentDate: "2026-12-21", Amount: "100"}, at("2026-12-21")); err == nil {
+		t.Fatalf("voucher took a used number: %s", v.Voucher.DocNo)
+	}
+}
+
+// Review MSME-468: "today" was the computer's own date. On a machine set
+// to UTC, 00:30 IST on 1 January 2027 was still 31 December: the self-invoice
+// was dated a day early and its IRN was not marked required.
+func TestTodayIsIndiaTime(t *testing.T) {
+	utc := time.Date(2026, 12, 31, 19, 0, 0, 0, time.UTC) // 00:30 IST, 1 Jan 2027
+	if d := Day(utc); d != "2027-01-01" {
+		t.Fatalf("Day = %s", d)
+	}
+	b := book(t)
+	p := company
+	p.EInvoice = true
+	if err := b.SetProfile(p); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.SetRate("gta", "5", utc); err != nil {
+		t.Fatal(err)
+	}
+	prep, err := b.Prepare(gtaInput("2026-12-20", "10000", Unregistered), utc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prep.Purchase.DocDate != "2027-01-01" || !prep.Purchase.IRNRequired {
+		t.Fatalf("dated %s, IRN required %v", prep.Purchase.DocDate, prep.Purchase.IRNRequired)
 	}
 }
