@@ -1,0 +1,15 @@
+# the built binary
+/rcm-identifier-self-invoice-payment
+/rcm-identifier-self-invoice-payment.exe
+
+# the register holds your purchases and supplier details: never commit it
+*-data.json
+*-data.json.tmp-*
+rcm-register.csv
+
+.tmp/
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

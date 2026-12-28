@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>RCM Identifier + Self-Invoice &amp; Payment Voucher · Open MSME</title>
+<meta name="description" content="A free, offline tool that checks which purchases fall under Indian GST reverse charge, then issues the self-invoice and payment voucher with the tax worked out, in an append-only register.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> RCM Self-Invoice <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">GST · India · reverse charge</p>
+    <h1>Which purchases are reverse charge, and the self-invoice and payment voucher for them</h1>
+    <p class="lede">On freight from a transport agency, an advocate's fees, rent from an unregistered landlord or a service bought from abroad, the buyer pays the GST. Those purchases are easy to miss, and the credit is then disallowed. This tool checks each purchase against a dated list, then issues the documents with the tax worked out.</p>
+    <div class="who">
+      <span class="pill">Registered SMEs and their accountants</span>
+      <span class="pill reg">CGST Act s.9(3), s.31(3)(f), s.31(3)(g) · Rules 46, 47A, 52</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2>What it does</h2>
+    <p><strong>It checks a purchase.</strong> You pick what was bought, from a list that names each entry's notification and serial number. You say whether the supplier is registered, unregistered or abroad, and answer the entry's questions. For a GTA, that means what the bill charges. The answer is one of four: <em>reverse charge</em>, <em>not reverse charge</em>, <em>cannot decide</em> or <em>not in this tool's list</em>, and every answer shows the rule behind it. A purchase that is not on the list is never reported as "no reverse charge", and an unregistered seller alone never flags a purchase.</p>
+    <p><strong>It issues the documents.</strong> When the supplier is unregistered or abroad, you issue a self-invoice within 30 days of receiving the supply (Rule 47A). When the supplier is registered, it invoices you and the tool records that invoice. Either way, you issue a payment voucher when you pay. The tax is worked out in paise, with each head rounded half up on its own: CGST + SGST, CGST + UTGST in a union territory without a legislature, or IGST across states and on imports.</p>
+    <p><strong>It refuses what it should.</strong> It will not issue a document at a rate you have not confirmed: only the GTA's 5% was checked against a source. It refuses a payment above what is still unpaid. It refuses a correction while payment vouchers still stand at the old figures, and names those vouchers. It refuses an amount like <code>1,5</code> or <code>1,00,00</code> instead of guessing what was meant.</p>
+    <p><strong>Nothing can be edited out.</strong> The register is append-only. A cancelled document keeps its number, and a correction is a new numbered entry that supersedes the old one. Each document stores the rate, the rule and your business details as they were when it was issued.</p>
+
+    <h2>The three GTA cases</h2>
+    <p>A freight bill from a goods transport agency can be valid in three ways. If the transporter has not opted in, you pay <strong>5% under reverse charge</strong>. If it has opted in, it charges <strong>5% itself</strong> (no credit for it) or <strong>18% itself</strong> (full credit). A bill showing 5% charged is therefore valid and must not be taxed a second time. The 12% option ended on 22 September 2025, so a bill dated from then that shows 12% is flagged.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>The figures below are invented. Do not copy them. Made-up Tools Pvt Ltd, registered in Maharashtra, pays Rs 48,250.00 of road freight to a truck owner-operator in Thane. The operator is not GST-registered and charged no GST. The freight was received on 10 December 2026.</p>
+    <pre tabindex="0">Entry       13/2017-CT(Rate) serial 1, GTA, bill charges no GST  -> reverse charge
+Document    self-invoice (supplier unregistered), supply type RCMDOM
+Due by      10-12-2026 + 30 days = 09-01-2027          (Rule 47A)
+Tax         48,250.00 x 2.5% = 1,206.25 CGST
+            48,250.00 x 2.5% = 1,206.25 SGST
+            total payable in cash                2,412.50
+Payment     Rs 20,000.00 paid on 28-12-2026 -> payment voucher PV/2627/0001
+            20,000.00 x 2.5% = 500.00 CGST + 500.00 SGST</pre>
+    <p>An import of consulting services from the United States worth Rs 3,45,678.90 at 18% IGST comes to 62,222.202, which rounds to Rs 62,222.20 on self-invoice type RCMIMP. The 18% there is a rate the operator typed and confirmed; the tool ships no rate for imports.</p>
+
+    <h2>Install &amp; run</h2>
+    <pre tabindex="0">go build -o rcm-identifier-self-invoice-payment .
+./rcm-identifier-self-invoice-payment            # then open http://127.0.0.1:8080/
+./rcm-identifier-self-invoice-payment -addr 127.0.0.1:8137 -data ~/rcm.json
+go test ./...</pre>
+    <p>The tool binds to the loopback address. Everything is kept in one JSON file, readable only by your user account. It makes no outbound network request of any kind: no GST portal, no IRP, no telemetry.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not cover every reverse-charge entry. The entries it leaves out are listed in the tool, and any of them returns "not in this tool's list".</li>
+      <li>It does not work out the time of supply, so it does not say which return month a liability belongs to.</li>
+      <li>It does not build the e-invoice (schema 1.2) upload file or the QR code. It flags self-invoices that need an IRN from 1 January 2027 and records the IRN you obtain.</li>
+      <li>The documents use the tool's own layout of the particulars in Rules 46 and 52. No layout is prescribed, so check it against the current rules.</li>
+    </ul>
+    <p>Source code and the full rules table with dated sources are in the repository README.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>

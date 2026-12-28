@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>RCM Identifier + Self-Invoice &amp; Payment Voucher · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> RCM Self-Invoice <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">GST · India · reverse charge</p>
+    <h1>Which purchases are reverse charge, and the self-invoice and payment voucher for them</h1>
+    <p class="lede">Freight, an advocate's fees, rent from an unregistered landlord, a service bought from abroad: on these you, the buyer, pay the GST. Check a purchase against the dated reverse-charge list, then issue the self-invoice and payment voucher with the tax worked out, in a register nothing can be edited out of.</p>
+    <div class="who">
+      <span class="pill">Registered businesses with freight, legal, rent or import-of-service spend</span>
+      <span class="pill reg">CGST Act s.9(3), s.31(3)(f), s.31(3)(g) · Rules 46, 47A, 52</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="check" aria-pressed="true">Check &amp; issue</button>
+    <button type="button" data-tab="register" aria-pressed="false">Register</button>
+    <button type="button" data-tab="rules" aria-pressed="false">Rates &amp; rules</button>
+    <button type="button" data-tab="data" aria-pressed="false">Business &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+  <p class="note" id="setup-note" hidden></p>
+
+  <!-- ───────── document viewer ───────── -->
+  <section class="card docview" id="doc-view" hidden aria-label="Document">
+    <div class="btnrow noprint">
+      <button class="btn primary" type="button" id="doc-print">Print or save as PDF</button>
+      <button class="btn ghost" type="button" id="doc-close">Close</button>
+    </div>
+    <div id="doc-body"></div>
+  </section>
+
+  <!-- ───────── check and issue ───────── -->
+  <section class="card panel" id="panel-check">
+    <h2>Is this purchase reverse charge?</h2>
+    <p class="hint">Pick what was bought. Buying from an unregistered seller does not by itself make a purchase reverse charge: it has to be on a notified list. This tool knows only the entries listed under Rates &amp; rules.</p>
+    <p class="note" id="correcting" hidden></p>
+    <div class="field">
+      <label for="c-rule">What was bought</label>
+      <select id="c-rule"></select>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="c-date">Date you received it <span class="hint">goods or services received</span></label>
+        <div class="inp"><input type="date" id="c-date"></div>
+      </div>
+      <div class="field">
+        <label for="c-supplier">The supplier is</label>
+        <select id="c-supplier">
+          <option value="">Choose</option>
+          <option value="registered">GST-registered in India</option>
+          <option value="unregistered">Not registered for GST, in India</option>
+          <option value="foreign">Located outside India</option>
+        </select>
+      </div>
+    </div>
+    <div id="c-questions"></div>
+    <div id="verdict" aria-live="polite"></div>
+
+    <div id="issue-form" hidden>
+      <h3 class="sub">The documents</h3>
+      <p class="hint" id="issue-what"></p>
+      <div class="row2">
+        <div class="field">
+          <label for="s-name">Supplier's name</label>
+          <div class="inp"><input type="text" id="s-name" autocomplete="off"></div>
+        </div>
+        <div class="field" id="s-gstin-field">
+          <label for="s-gstin">Supplier's GSTIN</label>
+          <div class="inp"><input type="text" id="s-gstin" autocomplete="off" maxlength="15" placeholder="15 characters"></div>
+        </div>
+        <div class="field" id="s-state-field">
+          <label for="s-state">Supplier's state</label>
+          <select id="s-state"></select>
+        </div>
+        <div class="field" id="s-country-field">
+          <label for="s-country">Supplier's country</label>
+          <div class="inp"><input type="text" id="s-country" autocomplete="off"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="s-address">Supplier's address</label>
+        <div class="inp"><input type="text" id="s-address" autocomplete="off"></div>
+      </div>
+      <div class="row2" id="s-invoice-fields">
+        <div class="field">
+          <label for="s-invno">Supplier's invoice number</label>
+          <div class="inp"><input type="text" id="s-invno" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="s-invdate">Supplier's invoice date</label>
+          <div class="inp"><input type="date" id="s-invdate"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="i-desc">Description of the goods or services</label>
+        <div class="inp"><input type="text" id="i-desc" autocomplete="off"></div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="i-code">HSN or SAC <span class="hint">4 to 8 digits</span></label>
+          <div class="inp"><input type="text" id="i-code" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="i-qty">Quantity <span class="hint">goods only</span></label>
+          <div class="inp"><input type="text" id="i-qty" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="i-unit">Unit <span class="hint">KGS, NOS…</span></label>
+          <div class="inp"><input type="text" id="i-unit" maxlength="8" autocomplete="off"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="i-value">Taxable value <span class="hint">rupees, 1,00,000 or 100000.00</span></label>
+          <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="i-value" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <div class="field" id="i-pos-field">
+          <label for="i-pos">Place of supply <span class="hint">usually your state; for rent, where the property is</span></label>
+          <select id="i-pos"></select>
+        </div>
+      </div>
+      <div class="field" id="i-reason-field" hidden>
+        <label for="i-reason">Why the earlier entry is being corrected</label>
+        <div class="inp"><input type="text" id="i-reason" autocomplete="off"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="i-preview">Preview the draft</button>
+        <button class="btn primary" type="button" id="i-issue">Issue and record it</button>
+      </div>
+      <div id="preview" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ───────── register ───────── -->
+  <section class="card panel" id="panel-register" hidden>
+    <h2>Register of reverse-charge purchases</h2>
+    <p class="hint">Nothing here can be edited or deleted. A mistake is cancelled, or corrected by a new entry that supersedes the old one; both stay on the register with their numbers. Totals add up live entries only, worked out from the entries each time.</p>
+    <div class="counts" id="totals"></div>
+    <div id="reg-warnings"></div>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/register.csv" download="rcm-register.csv">Download the register (CSV)</a>
+    </div>
+    <div id="reg-list"></div>
+    <p class="empty" id="reg-empty" hidden>No purchases recorded yet. Check one under Check &amp; issue.</p>
+  </section>
+
+  <!-- ───────── rules and rates ───────── -->
+  <section class="card panel" id="panel-rules" hidden>
+    <h2>The reverse-charge entries this tool knows, and your rates</h2>
+    <p class="hint">Each entry carries the notification and serial it comes from, the date it starts, and its sources. A document is issued only at a rate you have confirmed here: the shipped defaults are a starting point, not a check. Confirming a new rate later never changes a document already issued.</p>
+    <p class="note">List read on <span id="list-read"></span>. The law changes: an entry here can be out of date, and an entry missing from here can still apply to you.</p>
+    <div id="rules-list"></div>
+    <h3 class="sub">On the notified lists but not modelled by this tool</h3>
+    <p class="hint">A purchase of any of these gets "not in this tool's list", never "no reverse charge". Check them yourself.</p>
+    <ul class="plain" id="not-modelled"></ul>
+  </section>
+
+  <!-- ───────── business and data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Your business</h2>
+    <p class="hint">These details print on every self-invoice and payment voucher as the recipient's. Each document keeps the copy it was issued with, so a change here does not alter documents already issued.</p>
+    <form id="profile-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="b-name">Legal name</label>
+          <div class="inp"><input type="text" id="b-name"></div>
+        </div>
+        <div class="field">
+          <label for="b-gstin">GSTIN</label>
+          <div class="inp"><input type="text" id="b-gstin" maxlength="15"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="b-address">Address</label>
+        <div class="inp"><input type="text" id="b-address"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-entity">Business type <span class="hint">some entries apply only to a body corporate</span></label>
+          <select id="b-entity"></select>
+        </div>
+        <div class="field">
+          <span class="flabel">Status</span>
+          <div class="toggles">
+            <label for="b-comp"><input type="checkbox" id="b-comp"> We pay tax under the composition scheme</label>
+            <label for="b-einv"><input type="checkbox" id="b-einv"> E-invoicing applies to us: aggregate turnover above Rs 5 crore in a financial year from 2017-18</label>
+          </div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-si">Self-invoice series prefix <span class="hint">1 to 6 characters</span></label>
+          <div class="inp"><input type="text" id="b-si" maxlength="6"></div>
+        </div>
+        <div class="field">
+          <label for="b-pv">Payment voucher series prefix</label>
+          <div class="inp"><input type="text" id="b-pv" maxlength="6"></div>
+        </div>
+      </div>
+      <p class="hint">Numbers run PREFIX/2627/0001 for 2026-27: consecutive, unique for the financial year, at most 16 characters (Rule 46(b), Rule 52(b)). A cancelled number is never reused.</p>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">One JSON file on this machine, readable only by your own user account (and by anyone who can sign in as you or as an administrator). Back it up by copying it. Nothing is sent anywhere: this tool makes no network request of any kind and has no connection to the GST portal or any e-invoice portal.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Related Open MSME tools</h3>
+    <p class="hint">Plain text, to copy into your own browser.</p>
+    <pre tabindex="0">Advocate billing with RCM-correct invoicing (the advocate's side)
+  https://sreenivas-sadhu-prabhakara.github.io/advocate-billing-rcm-correct-invoicing/
+Freight e-invoice and IRN maker for GTAs (the transporter's side)
+  https://sreenivas-sadhu-prabhakara.github.io/freight-e-invoice-irn-maker-gta/
+Offline HSN/SAC and GST rate finder
+  https://sreenivas-sadhu-prabhakara.github.io/offline-hsn-sac-gst-rate-finder/
+GSTIN bulk validator and vendor filing-risk check
+  https://sreenivas-sadhu-prabhakara.github.io/gstin-bulk-validator-vendor-filing-risk/</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
